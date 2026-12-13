@@ -73,6 +73,7 @@
 <img src="assets/badges/css3.svg" alt="CSS3" />
 <img src="assets/badges/javascript.svg" alt="JavaScript" />
 <img src="assets/badges/react.svg" alt="React" />
+<img src="assets/badges/nextjs.svg" alt="Next.js" />
 <img src="assets/badges/nodejs.svg" alt="Node.js" />
 <img src="assets/badges/express.svg" alt="Express.js" />
 </p>
