@@ -1,7 +1,7 @@
 <div align="center">
 
 <!-- Animated Wave Header -->
-<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=6,11,20&height=200&section=header&text=ANIRUDDHA%20M%20JOIS&fontSize=42&fontColor=ffffff&animation=fadeIn&fontAlignY=35&desc=Full%20Stack%20Developer%20%7C%20IoT%20Enthusiast%20%7C%20Embedded%20Systems&descSize=16&descAlignY=55&descAlign=50" width="100%" />
+<img src="header.svg" alt="Aniruddha M Jois" width="100%" />
 
 <!-- Animated Typing Subtitle -->
 <a href="https://git.io/typing-svg"><img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&duration=2500&pause=1000&color=A78BFA&center=true&vCenter=true&multiline=false&repeat=true&random=false&width=650&height=50&lines=%E2%9A%A1+Architecting+scalable+software+%E2%9A%A1;%E2%9A%A1+and+intelligent+IoT+solutions+%E2%9A%A1;%E2%9A%A1+for+the+real+world.+%E2%9A%A1" alt="Tagline" /></a>
@@ -311,6 +311,6 @@ Embedded IoT system on ESP32 with C++ firmware to detect & predict battery therm
 
 <br/><br/>
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=6,11,20&height=100&section=footer" width="100%" />
+<img src="footer.svg" alt="Footer" width="100%" />
 
 </div>
