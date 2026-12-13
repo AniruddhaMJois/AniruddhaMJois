@@ -82,6 +82,8 @@
 <p>
 <img src="assets/badges/flutter.svg" alt="Flutter" />
 <img src="assets/badges/dart.svg" alt="Dart" />
+<img src="assets/badges/android.svg" alt="Android" />
+<img src="assets/badges/linux.svg" alt="Linux" />
 </p>
 
 #### 🗄️ &nbsp;Databases & BaaS
@@ -95,6 +97,7 @@
 <p>
 <img src="assets/badges/git.svg" alt="Git" />
 <img src="assets/badges/github.svg" alt="GitHub" />
+<img src="assets/badges/bash.svg" alt="Bash" />
 <img src="assets/badges/vercel.svg" alt="Vercel" />
 <img src="assets/badges/render.svg" alt="Render" />
 <img src="assets/badges/canva.svg" alt="Canva" />
