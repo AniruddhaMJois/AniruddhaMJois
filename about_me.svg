@@ -1,79 +1,127 @@
-﻿<svg width="800" height="320" viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg">
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="330" viewBox="0 0 800 330" role="img" aria-label="About Aniruddha M Jois Terminal Card">
   <defs>
-    <!-- Background Gradient -->
-    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#0f172a;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#020617;stop-opacity:1" />
-    </linearGradient>
-
-    <!-- Border Gradient -->
-    <linearGradient id="borderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#06b6d4;stop-opacity:0.8" />
-      <stop offset="100%" style="stop-color:#10b981;stop-opacity:0.8" />
-    </linearGradient>
-
-    <!-- Glassmorphism filter for avatar -->
-    <linearGradient id="avatarBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#1e293b;stop-opacity:0.8" />
-      <stop offset="100%" style="stop-color:#0f172a;stop-opacity:0.8" />
-    </linearGradient>
-
     <style>
-      .card-bg { fill: url(#bgGrad); stroke: url(#borderGrad); stroke-width: 1.5px; rx: 16px; }
-      .name { font: 700 26px 'Inter', system-ui, sans-serif; fill: #f8fafc; }
-      .subtitle { font: 500 14px 'Inter', system-ui, sans-serif; fill: #94a3b8; }
-      
-      .grid-title { font: 600 15px 'Inter', system-ui, sans-serif; fill: #e2e8f0; }
-      .grid-text { font: 400 14px 'Inter', system-ui, sans-serif; fill: #94a3b8; }
-      .icon-stroke { fill: none; stroke: #06b6d4; stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round; }
+      .mono {
+        font-family: "JetBrains Mono", "Fira Code", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      }
+      .title {
+        font-size: 12.5px;
+        fill: #787c99;
+        font-weight: 500;
+      }
+      .prompt {
+        font-size: 14px;
+        fill: #7aa2f7;
+        font-weight: 700;
+      }
+      .cmd {
+        font-size: 14px;
+        fill: #c0caf5;
+        font-weight: 600;
+      }
+      .name {
+        font-size: 16px;
+        fill: #bb9af7;
+        font-weight: 700;
+      }
+      .edu {
+        font-size: 13px;
+        fill: #a9b1d6;
+      }
+      .key {
+        font-size: 13.5px;
+        fill: #7dcfff;
+        font-weight: 600;
+      }
+      .colon {
+        font-size: 13.5px;
+        fill: #565f89;
+      }
+      .val {
+        font-size: 13.5px;
+        fill: #c0caf5;
+      }
+      .stat {
+        font-size: 13.5px;
+        fill: #9ece6a;
+        font-weight: 600;
+      }
+      .muted {
+        font-size: 11px;
+        fill: #565f89;
+      }
+      .typing {
+        animation: typing 1.1s steps(14, end) forwards;
+      }
+      .cursor {
+        animation: blink 1.05s steps(1, end) infinite;
+      }
+      @keyframes typing {
+        from { width: 0px; }
+        to { width: 220px; }
+      }
+      @keyframes blink {
+        0%, 49% { opacity: 1; }
+        50%, 100% { opacity: 0; }
+      }
     </style>
+    <clipPath id="cmdReveal">
+      <rect class="typing" x="50" y="64" width="220" height="24"/>
+    </clipPath>
+    <clipPath id="windowClip">
+      <rect x="0" y="0" width="800" height="330" rx="14"/>
+    </clipPath>
   </defs>
 
-  <!-- Card Background -->
-  <rect class="card-bg" width="798" height="318" x="1" y="1" />
+  <g clip-path="url(#windowClip)">
+    <!-- Terminal body -->
+    <rect x="0" y="0" width="800" height="330" fill="#1a1b27"/>
 
-  <!-- Avatar Section -->
-  <g transform="translate(40, 40)">
-    <circle cx="32" cy="32" r="32" fill="url(#avatarBg)" stroke="#06b6d4" stroke-width="1.5" stroke-opacity="0.5" />
-    <text x="32" y="40" font-family="'Inter', system-ui, sans-serif" font-weight="700" font-size="20" fill="#06b6d4" text-anchor="middle">AM</text>
+    <!-- macOS title bar -->
+    <rect x="0" y="0" width="800" height="40" fill="#24283b"/>
+    <line x1="0" y1="40" x2="800" y2="40" stroke="#414868" stroke-width="1"/>
+    <circle cx="24" cy="20" r="6" fill="#ff5f56"/>
+    <circle cx="44" cy="20" r="6" fill="#ffbd2e"/>
+    <circle cx="64" cy="20" r="6" fill="#27c93f"/>
+    <text x="400" y="24" text-anchor="middle" class="mono title">aniruddha@github: ~</text>
+
+    <!-- $ whoami -->
+    <text x="32" y="80" class="mono prompt">&#10095;</text>
+    <g clip-path="url(#cmdReveal)">
+      <text x="52" y="80" class="mono cmd">whoami</text>
+    </g>
+    <text x="52" y="108" class="mono name">Aniruddha M Jois</text>
+    <text x="52" y="130" class="mono edu">B.E. CSE (Class of 2029) &#183; Vidya Vardhaka College of Engineering</text>
+
+    <!-- Subtle divider -->
+    <line x1="32" y1="148" x2="768" y2="148" stroke="#2f3549" stroke-width="1"/>
+
+    <!-- $ cat profile.yml -->
+    <text x="32" y="176" class="mono prompt">&#10095;</text>
+    <text x="52" y="176" class="mono cmd">cat profile.yml</text>
+
+    <text x="52" y="206" class="mono key">focus</text>
+    <text x="148" y="206" class="mono colon">:</text>
+    <text x="166" y="206" class="mono val">Java &amp; DSA  &#183;  Web &amp; Mobile Apps  &#183;  Firmware &amp; Hardware</text>
+
+    <text x="52" y="232" class="mono key">stack</text>
+    <text x="148" y="232" class="mono colon">:</text>
+    <text x="166" y="232" class="mono val">Java, C/C++, Python, Dart, Next.js, Flutter, ESP32, Arduino</text>
+
+    <text x="52" y="258" class="mono key">platforms</text>
+    <text x="148" y="258" class="mono colon">:</text>
+    <text x="166" y="258" class="mono val">Web  &#183;  Android  &#183;  Linux  &#183;  Windows</text>
+
+    <text x="52" y="284" class="mono key">stats</text>
+    <text x="148" y="284" class="mono colon">:</text>
+    <text x="166" y="284" class="mono stat">13 repos  &#183;  1 stars  &#183;  801 commits  &#183;  1d streak</text>
+
+    <!-- Trailing live prompt -->
+    <text x="32" y="312" class="mono prompt">&#10095;</text>
+    <rect class="cursor" x="52" y="300" width="8.5" height="15" rx="1.5" fill="#7aa2f7"/>
+    <text x="768" y="312" text-anchor="end" class="mono muted">Synced 14 Dec 2026 · 11:35 AM IST</text>
   </g>
 
-  <text x="120" y="70" class="name">ANIRUDDH M</text>
-  <text x="120" y="94" class="subtitle">B.E. Computer Science Engineering (Class of 2029) • Vidya Vardhaka College of Engineering</text>
-
-  <!-- Divider -->
-  <line x1="40" y1="130" x2="760" y2="130" stroke="#334155" stroke-width="1" />
-
-  <!-- Grid Item 1: Primary Stack -->
-  <g transform="translate(40, 160)">
-    <rect width="36" height="36" rx="8" fill="#06b6d4" fill-opacity="0.1" stroke="#06b6d4" stroke-opacity="0.2" />
-    <path class="icon-stroke" d="M16 18l6-6-6-6M8 6l-6 6 6 6" transform="translate(6, 6) scale(0.7)" />
-    <text x="50" y="16" class="grid-title">Primary Stack</text>
-    <text x="50" y="34" class="grid-text">Java, C/C++, Python</text>
-  </g>
-
-  <!-- Grid Item 2: Domains -->
-  <g transform="translate(420, 160)">
-    <rect width="36" height="36" rx="8" fill="#10b981" fill-opacity="0.1" stroke="#10b981" stroke-opacity="0.2" />
-    <path fill="none" stroke="#10b981" stroke-width="2px" stroke-linecap="round" stroke-linejoin="round" d="M12 2v4m0 12v4M2 12h4m12 0h4m-4-7v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z" transform="translate(6, 6) scale(0.7)" />
-    <text x="50" y="16" class="grid-title">Domains</text>
-    <text x="50" y="34" class="grid-text">IoT, Cybersecurity, Full-Stack</text>
-  </g>
-
-  <!-- Grid Item 3: Secondary Stack -->
-  <g transform="translate(40, 230)">
-    <rect width="36" height="36" rx="8" fill="#8b5cf6" fill-opacity="0.1" stroke="#8b5cf6" stroke-opacity="0.2" />
-    <path fill="none" stroke="#8b5cf6" stroke-width="2px" stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" transform="translate(6, 6) scale(0.7)" />
-    <text x="50" y="16" class="grid-title">Secondary Stack</text>
-    <text x="50" y="34" class="grid-text">HTML/CSS, ESP32, Arduino Uno</text>
-  </g>
-
-  <!-- Grid Item 4: Interests -->
-  <g transform="translate(420, 230)">
-    <rect width="36" height="36" rx="8" fill="#f43f5e" fill-opacity="0.1" stroke="#f43f5e" stroke-opacity="0.2" />
-    <path fill="none" stroke="#f43f5e" stroke-width="2px" stroke-linecap="round" stroke-linejoin="round" d="M9 18V5l12-2v13M6 18a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" transform="translate(6, 6) scale(0.7)" />
-    <text x="50" y="16" class="grid-title">Interests</text>
-    <text x="50" y="34" class="grid-text">Tabla, Sanskrit, Indian Scriptures, Classical Music</text>
-  </g>
-
+  <!-- Outer border -->
+  <rect x="0.75" y="0.75" width="798.5" height="328.5" rx="14" fill="none" stroke="#414868" stroke-width="1.5"/>
 </svg>

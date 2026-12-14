@@ -11,6 +11,7 @@ on:
     paths-ignore:
       - 'README.md'
       - 'streak.svg'
+      - 'about_me.svg'
 
 permissions:
   contents: write
@@ -61,9 +62,12 @@ jobs:
       - name: Generate Streak SVG and Sync IST
         run: python .github/scripts/build_streak.py
 
+      - name: Generate About Me Terminal SVG
+        run: python .github/scripts/build_about.py
+
       - name: Commit locally generated SVGs and cache-busted README
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add streak.svg README.md
+          git add streak.svg about_me.svg README.md
           git diff --quiet && git diff --staged --quiet || (git commit -m "chore: Update Profile SVGs and cache busters [skip ci]" && git pull --rebase origin main && git push origin main)
