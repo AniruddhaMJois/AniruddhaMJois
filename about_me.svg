@@ -114,12 +114,12 @@
 
     <text x="52" y="284" class="mono key">stats</text>
     <text x="148" y="284" class="mono colon">:</text>
-    <text x="166" y="284" class="mono stat">0 repos  &#183;  0 stars  &#183;  802 commits  &#183;  2d streak</text>
+    <text x="166" y="284" class="mono stat">13 repos  &#183;  1 stars  &#183;  803 commits  &#183;  2d streak</text>
 
     <!-- Trailing live prompt -->
     <text x="32" y="312" class="mono prompt">&#10095;</text>
     <rect class="cursor" x="52" y="300" width="8.5" height="15" rx="1.5" fill="#7aa2f7"/>
-    <text x="768" y="312" text-anchor="end" class="mono muted">Synced 14 Dec 2026 · 11:35 AM IST</text>
+    <text x="768" y="312" text-anchor="end" class="mono muted">Synced 14 Dec 2026 · 01:37 PM IST</text>
   </g>
 
   <!-- Outer border -->
