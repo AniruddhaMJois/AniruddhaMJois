@@ -119,7 +119,7 @@
     <!-- Trailing live prompt -->
     <text x="32" y="312" class="mono prompt">&#10095;</text>
     <rect class="cursor" x="52" y="300" width="8.5" height="15" rx="1.5" fill="#7aa2f7"/>
-    <text x="768" y="312" text-anchor="end" class="mono muted">Synced 14 Dec 2026 · 01:37 PM IST</text>
+    <text x="768" y="312" text-anchor="end" class="mono muted">Synced 15 Dec 2026 · 07:47 PM IST</text>
   </g>
 
   <!-- Outer border -->
