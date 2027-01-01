@@ -26,7 +26,7 @@
 ## 🧑‍💻 &nbsp;About Me
 
 <p align="center">
-  <img src="about_me.svg?v=1798760912" alt="About Aniruddha M Jois" width="100%" />
+  <img src="about_me.svg?v=1798804147" alt="About Aniruddha M Jois" width="100%" />
 </p>
 
 ---
