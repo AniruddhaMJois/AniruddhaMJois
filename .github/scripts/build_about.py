@@ -16,7 +16,6 @@ FONT_SIZE = 1.67
 COLS = 80
 FRAME_PX = 800
 WIDTH = 840
-HEIGHT = 390
 
 
 def fetch_json(url):
@@ -34,18 +33,9 @@ def fetch_json(url):
 def get_github_profile_stats():
     repos = 0
     stars = 0
-    uptime_str = "1 year+"
     try:
         user = fetch_json(f"https://api.github.com/users/{USERNAME}")
         repos = int(user.get("public_repos", 0))
-        created_raw = user.get("created_at")
-        if created_raw:
-            created = datetime.fromisoformat(created_raw.replace("Z", "+00:00"))
-            days_total = max(0, (datetime.now(timezone.utc) - created).days)
-            years, rem_days = divmod(days_total, 365)
-            y_label = "year" if years == 1 else "years"
-            d_label = "day" if rem_days == 1 else "days"
-            uptime_str = f"{years} {y_label}, {rem_days} {d_label}"
     except Exception as e:
         print("User API warning:", e)
 
@@ -64,7 +54,7 @@ def get_github_profile_stats():
     except Exception as e:
         print("Repos API warning:", e)
 
-    return repos, stars, uptime_str
+    return repos, stars
 
 
 def get_streak_svg_stats():
@@ -116,6 +106,26 @@ def line_text(spans, y=1.67):
     return "".join(parts)
 
 
+def slice_spans(spans, n_chars):
+    """Return the first n_chars of a list of (text, cls) spans."""
+    out = []
+    rem = n_chars
+    for text, cls in spans:
+        if rem <= 0:
+            break
+        if len(text) <= rem:
+            out.append((text, cls))
+            rem -= len(text)
+        else:
+            out.append((text[:rem], cls))
+            rem = 0
+    return out
+
+
+def spans_len(spans):
+    return sum(len(t) for t, _ in spans)
+
+
 def prompt_spans(cmd=""):
     spans = [
         (f"{USERNAME}@github.com", "f"),
@@ -129,93 +139,80 @@ def prompt_spans(cmd=""):
     return spans
 
 
-def render_svg(repos, stars, uptime_str, commits, streak):
-    # Static output symbols (no GitHub cat ASCII art)
-    symbols = {
-        "whoami_out": [("Aniruddha M Jois", "g")],
-        "neo_hdr": [
-            (USERNAME, "j"),
-            ("@", "g"),
-            ("github.com", "j"),
-        ],
-        "neo_sep": [("-------------------------", "g")],
-        "edu": [("Education: ", "j"), ("B.E. CSE (Class of 2029) · VVCE", "g")],
-        "focus": [("Focus:     ", "j"), ("Java & DSA · Web & Mobile Apps · Firmware & Hardware", "g")],
-        "stack": [("Stack:     ", "j"), ("Java, C/C++, Python, Dart, Next.js, Flutter, ESP32, Arduino", "g")],
-        "platforms": [("Platforms: ", "j"), ("Web · Android · Linux · Windows", "g")],
-        "stats": [
-            ("Stats:     ", "j"),
-            (f"{repos} Repos · {stars} Stars · {commits} Commits · {streak}d Streak", "i"),
-        ],
-        "uptime_out": [(uptime_str, "g")],
-    }
+def render_svg(repos, stars, commits, streak):
+    # Output lines for whoami and kimkaroti
+    whoami_spans = [("Aniruddha M Jois", "g")]
+    kim_lines = [
+        ("kim_hdr", [(USERNAME, "j"), ("@", "g"), ("github.com", "j")]),
+        ("kim_sep", [("-------------------------", "g")]),
+        ("edu", [("Education: ", "j"), ("B.E. CSE (Class of 2029) · VVCE", "g")]),
+        ("focus", [("Focus:     ", "j"), ("Java & DSA · Web & Mobile Apps · Firmware & Hardware", "g")]),
+        ("stack", [("Stack:     ", "j"), ("Java, C/C++, Python, Dart, Next.js, Flutter, ESP32, Arduino", "g")]),
+        ("platforms", [("Platforms: ", "j"), ("Web · Android · Linux · Windows", "g")]),
+        ("stats", [("Stats:     ", "j"), (f"{repos} Repos · {stars} Stars · {commits} Commits · {streak}d Streak", "i")]),
+    ]
 
-    symbol_defs = ['<rect id="cursor" height="2.171" width="1" class="l"></rect>']
-    for sid, spans in symbols.items():
+    symbol_defs = [
+        '<rect id="cursor" height="2.171" width="1" class="l"></rect>',
+        f'<symbol id="p_whoami">{line_text(prompt_spans("whoami"))}</symbol>',
+        f'<symbol id="whoami_out">{line_text(whoami_spans)}</symbol>',
+        f'<symbol id="p_kim">{line_text(prompt_spans("kimkaroti"))}</symbol>',
+    ]
+    for sid, spans in kim_lines:
         symbol_defs.append(f'<symbol id="{sid}">{line_text(spans)}</symbol>')
 
-    # Build character-by-character typing frames
-    # Commands: whoami (row 0), neofetch (row 2), uptime (row 11)
-    # Final prompt sits at row 13
     frames = []
 
-    def make_frame(lines, cursor_col, cursor_row):
-        # lines: list of (row_idx, content_svg_or_symbol_id, is_symbol)
+    def make_frame(committed_syms, active_row, active_spans, cursor_col, cursor_row):
+        # committed_syms: list of (row_idx, symbol_id)
         body = []
         cy = round(cursor_row * LINE_H, 3)
         cx = round(cursor_col * CHAR_W, 3)
         body.append(f'<use xlink:href="#cursor" x="{cx}" y="{cy}"></use>')
-        for row_idx, content, is_sym in lines:
+        for row_idx, sym_id in committed_syms:
             ry = round(row_idx * LINE_H, 3)
-            if is_sym:
-                body.append(f'<use xlink:href="#{content}" y="{ry}"></use>')
-            else:
-                body.append(line_text(content, y=round(ry + 1.67, 3)))
+            body.append(f'<use xlink:href="#{sym_id}" y="{ry}"></use>')
+        if active_spans is not None:
+            ry = round(active_row * LINE_H, 3)
+            body.append(line_text(active_spans, y=round(ry + 1.67, 3)))
         return "".join(body)
 
     base_prompt_len = len(f"{USERNAME}@github.com:~$ ")
+    committed = []
 
-    # 1. Type "whoami"
+    # 1. Type "whoami" letter by letter
     for i in range(len("whoami") + 1):
         cmd = "whoami"[:i]
-        frames.append((0.10, make_frame([(0, prompt_spans(cmd), False)], base_prompt_len + len(cmd), 0)))
+        frames.append((0.09, make_frame(committed, 0, prompt_spans(cmd), base_prompt_len + len(cmd), 0)))
+    committed.append((0, "p_whoami"))
 
-    # Pause briefly + show whoami output
-    committed = [
-        (0, prompt_spans("whoami"), False),
-        (1, "whoami_out", True),
-    ]
-    frames.append((0.35, make_frame(committed + [(2, prompt_spans(""), False)], base_prompt_len, 2)))
+    # 2. Stream whoami answer letter by letter
+    w_len = spans_len(whoami_spans)
+    for i in range(1, w_len + 1):
+        frames.append((0.04, make_frame(committed, 1, slice_spans(whoami_spans, i), i, 1)))
+    committed.append((1, "whoami_out"))
 
-    # 2. Type "neofetch"
-    for i in range(1, len("neofetch") + 1):
-        cmd = "neofetch"[:i]
-        frames.append((0.08, make_frame(committed + [(2, prompt_spans(cmd), False)], base_prompt_len + len(cmd), 2)))
+    # Brief pause on new prompt before typing kimkaroti
+    frames.append((0.30, make_frame(committed, 2, prompt_spans(""), base_prompt_len, 2)))
 
-    committed.extend([
-        (2, prompt_spans("neofetch"), False),
-        (3, "neo_hdr", True),
-        (4, "neo_sep", True),
-        (5, "edu", True),
-        (6, "focus", True),
-        (7, "stack", True),
-        (8, "platforms", True),
-        (9, "stats", True),
-    ])
-    frames.append((0.55, make_frame(committed + [(10, prompt_spans(""), False)], base_prompt_len, 10)))
+    # 3. Type "kimkaroti" letter by letter
+    for i in range(1, len("kimkaroti") + 1):
+        cmd = "kimkaroti"[:i]
+        frames.append((0.08, make_frame(committed, 2, prompt_spans(cmd), base_prompt_len + len(cmd), 2)))
+    committed.append((2, "p_kim"))
 
-    # 3. Type "uptime"
-    for i in range(1, len("uptime") + 1):
-        cmd = "uptime"[:i]
-        frames.append((0.08, make_frame(committed + [(10, prompt_spans(cmd), False)], base_prompt_len + len(cmd), 10)))
+    # 4. Stream each line of kimkaroti answer letter by letter (2 chars/step for crisp, authentic terminal feel)
+    for idx, (sid, spans) in enumerate(kim_lines):
+        row = 3 + idx
+        total = spans_len(spans)
+        steps = list(range(2, total, 2)) + [total]
+        for n in steps:
+            frames.append((0.025, make_frame(committed, row, slice_spans(spans, n), n, row)))
+        committed.append((row, sid))
 
-    committed.extend([
-        (10, prompt_spans("uptime"), False),
-        (11, "uptime_out", True),
-    ])
-
-    # Final resting frame held long so profile visitors always read the full card
-    frames.append((8.0, make_frame(committed + [(12, prompt_spans(""), False)], base_prompt_len, 12)))
+    # 5. Final resting prompt at row 10 held so visitors can read everything comfortably
+    final_row = 3 + len(kim_lines)
+    frames.append((8.5, make_frame(committed, final_row, prompt_spans(""), base_prompt_len, final_row)))
 
     total_dur = sum(d for d, _ in frames)
     keyframes = []
@@ -229,7 +226,8 @@ def render_svg(repos, stars, uptime_str, commits, streak):
         elapsed += dur
     keyframes.append(f"100%{{transform:translateX(-{(len(frames) - 1) * FRAME_PX}px)}}")
 
-    inner_h = round(14 * LINE_H, 3)  # 30.394 -> scales to 303.94px
+    total_rows = final_row + 2
+    inner_h = round(total_rows * LINE_H, 3)
     svg_h = round(inner_h * 10 + 70, 1)
 
     return (
@@ -264,14 +262,14 @@ def render_svg(repos, stars, uptime_str, commits, streak):
 
 
 def main():
-    repos, stars, uptime_str = get_github_profile_stats()
+    repos, stars = get_github_profile_stats()
     commits, streak = get_streak_svg_stats()
 
-    svg = render_svg(repos, stars, uptime_str, commits, streak)
+    svg = render_svg(repos, stars, commits, streak)
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         f.write(svg)
     print(
-        f"Generated {OUTPUT_FILE}: repos={repos}, stars={stars}, uptime='{uptime_str}', commits={commits}, streak={streak}"
+        f"Generated {OUTPUT_FILE}: repos={repos}, stars={stars}, commits={commits}, streak={streak}"
     )
 
     ts = int(datetime.now(IST_TZ).timestamp())
